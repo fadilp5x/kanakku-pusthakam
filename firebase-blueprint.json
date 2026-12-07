@@ -1,0 +1,374 @@
+{
+  "entities": {
+    "Site": {
+      "title": "Site",
+      "description": "Construction site workspace owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the site owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "siteName": {
+          "type": "string",
+          "description": "Display name of the construction site.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "pinEnabled": {
+          "type": "boolean",
+          "description": "Whether the 4-digit PIN lock is enabled."
+        },
+        "pinCode": {
+          "type": "string",
+          "description": "Optional 4-digit PIN string (empty when disabled).",
+          "minLength": 0,
+          "maxLength": 4,
+          "pattern": "^([0-9]{4})?$"
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Verified owner email for Admin Overview identification.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Owner display name for Admin Overview identification.",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "workerCount": {
+          "type": "integer",
+          "description": "Total workers registered under this user site."
+        },
+        "activeWorkerCount": {
+          "type": "integer",
+          "description": "Active workers under this user site."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when site workspace was initialized."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when site settings were last updated."
+        }
+      },
+      "required": ["ownerId", "siteName", "pinEnabled", "pinCode", "createdAt", "updatedAt"]
+    },
+    "Worker": {
+      "title": "Worker",
+      "description": "Daily-wage construction site worker profile.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the site owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique worker identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Worker display name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "description": "Worker trade or role (e.g., Mason, Helper, Painter).",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "dailyWage": {
+          "type": "integer",
+          "description": "Current daily wage in whole Indian Rupees."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Soft-delete flag. Inactive workers are hidden from Today view."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Local YYYY-MM-DD date string when worker was added.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "serverCreatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp on creation."
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "name",
+        "role",
+        "dailyWage",
+        "isActive",
+        "createdAt",
+        "serverCreatedAt",
+        "serverUpdatedAt"
+      ]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Single daily attendance and immutable wage snapshot for one worker on one local date.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the site owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "description": "Deterministic record ID formatted as workerId_YYYY-MM-DD.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workerId": {
+          "type": "string",
+          "description": "Reference ID of the worker.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Local date string YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Attendance status for the day.",
+          "enum": ["FULL", "HALF", "ABSENT"]
+        },
+        "wageSnapshot": {
+          "type": "integer",
+          "description": "Worker daily wage snapshot at the time attendance was marked."
+        },
+        "extraAmount": {
+          "type": "integer",
+          "description": "Optional overtime or extra rupees earned on this day."
+        },
+        "earnedAmount": {
+          "type": "integer",
+          "description": "Computed whole-integer earned rupees for this day."
+        },
+        "serverCreatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp on creation."
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "workerId",
+        "date",
+        "status",
+        "wageSnapshot",
+        "extraAmount",
+        "earnedAmount",
+        "serverCreatedAt",
+        "serverUpdatedAt"
+      ]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Cash or UPI payout, settlement, or advance paid to a worker.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the site owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique payment record identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workerId": {
+          "type": "string",
+          "description": "Reference ID of the paid worker.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Local date string YYYY-MM-DD when payment occurred.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "amount": {
+          "type": "integer",
+          "description": "Positive whole-integer rupee amount paid."
+        },
+        "method": {
+          "type": "string",
+          "description": "Payment mode.",
+          "enum": ["CASH", "UPI"]
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional payment remark.",
+          "minLength": 0,
+          "maxLength": 140
+        },
+        "createdAt": {
+          "type": "integer",
+          "description": "Client epoch milliseconds for deterministic passbook ordering."
+        },
+        "serverCreatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp on creation."
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "workerId",
+        "date",
+        "amount",
+        "method",
+        "createdAt",
+        "serverCreatedAt"
+      ]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "Additional daily construction site expense (materials, transport, tea/food, tools, other).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the site owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "description": "Unique expense record identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Local date string YYYY-MM-DD when expense occurred.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short item or expense description.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "description": "Expense category.",
+          "enum": ["MATERIAL", "TRANSPORT", "TEA_FOOD", "TOOLS", "OTHER"]
+        },
+        "amount": {
+          "type": "integer",
+          "description": "Positive whole-integer rupee amount spent."
+        },
+        "method": {
+          "type": "string",
+          "description": "Payment mode.",
+          "enum": ["CASH", "UPI"]
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional expense remark.",
+          "minLength": 0,
+          "maxLength": 140
+        },
+        "createdAt": {
+          "type": "integer",
+          "description": "Client epoch milliseconds for ordering within a day."
+        },
+        "serverCreatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp on creation."
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "date",
+        "title",
+        "category",
+        "amount",
+        "method",
+        "createdAt",
+        "serverCreatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/sites/{siteOwnerUid}": {
+      "schema": { "$ref": "#/entities/Site" },
+      "description": "Root site workspace and PIN settings owned strictly by siteOwnerUid."
+    },
+    "/sites/{siteOwnerUid}/workers/{workerId}": {
+      "schema": { "$ref": "#/entities/Worker" },
+      "description": "Workers roster belonging to the owner's site."
+    },
+    "/sites/{siteOwnerUid}/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance records (one per workerId_date) belonging to the owner's site."
+    },
+    "/sites/{siteOwnerUid}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Cash and UPI payment ledger entries belonging to the owner's site."
+    },
+    "/sites/{siteOwnerUid}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/ExpenseRecord" },
+      "description": "Additional site expense entries belonging to the owner's site."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "SiteKhata — Site Wage Ledger",
+  "description": "High-contrast mobile-first PWA for managing daily-wage construction site workers, attendance, payments, Excel CSV exports, and instant Firebase cloud backup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
